@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FORJA — Bitácora de gym</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0e16">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <span class="topbar-mark">FORJA</span>
+    <span class="topbar-sub">bitácora de entrenamiento</span>
+  </div>
+  <div class="topbar-right">
+    <div class="streak-badge" id="streakBadge">
+      <span class="streak-fire">🔥</span>
+      <span id="streakCount">0</span>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">🌙</button>
+    <div class="topbar-date" id="topbarDate">—</div>
+  </div>
+</header>
+
+<main class="app">
+
+  <!-- ===================== VISTA: HOY ===================== -->
+  <section class="view" id="view-hoy">
+
+    <div class="dia-card">
+      <div class="dia-card-head">
+        <div>
+          <p class="eyebrow">Día en turno</p>
+          <h2 class="dia-card-title" id="diaNombre">—</h2>
+        </div>
+        <div class="dia-card-count"><span id="ejHechos">0</span><span class="of">/</span><span id="ejTotales">0</span></div>
+      </div>
+
+      <div class="barbell" aria-hidden="true">
+        <div class="plates-side" id="platesLeft"></div>
+        <div class="bar"></div>
+        <div class="plates-side right" id="platesRight"></div>
+      </div>
+      <p class="bar-loader-caption">ejercicios completados</p>
+
+      <div class="dia-actions">
+        <button class="btn-outline" id="btnSaltarDia">Saltar día</button>
+        <button class="btn-primary-sm" id="btnFinalizarDia">Finalizar y avanzar día</button>
+      </div>
+    </div>
+
+    <div id="gruposHoy"></div>
+
+  </section>
+
+  <!-- ===================== VISTA: HISTORIAL ===================== -->
+  <section class="view hidden" id="view-historial">
+    <div class="section-head"><h3>Historial</h3></div>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <p class="stat-label">Sesiones (7 días)</p>
+        <p class="stat-value" id="statSesionesSemana">0</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Grupo más trabajado</p>
+        <p class="stat-value stat-value-sm" id="statGrupoTop">—</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Volumen del mes</p>
+        <p class="stat-value stat-value-sm" id="statVolumenMes">—</p>
+      </div>
+    </div>
+
+    <div class="historial-filters">
+      <input type="text" class="input" placeholder="🔍 Buscar ejercicio..." id="searchHistorial">
+      <select class="input" id="filterMes">
+        <option value="all">Todos los meses</option>
+      </select>
+    </div>
+
+    <div id="listaHistorial" class="historial-lista"></div>
+    <p class="empty-hint" id="emptyHistorialHint">Aún no tienes sesiones guardadas. Termina tu primer día de "Hoy" para verlo aquí.</p>
+  </section>
+
+  <!-- ===================== VISTA: PROGRESO ===================== -->
+  <section class="view hidden" id="view-progreso">
+    <div class="section-head"><h3>Progreso por ejercicio</h3></div>
+
+    <label class="field-label" for="selectEjercicioProgreso">Ejercicio</label>
+    <select id="selectEjercicioProgreso" class="input"></select>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <p class="stat-label">Mejor peso</p>
+        <p class="stat-value" id="statMaxPeso">—</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Última sesión</p>
+        <p class="stat-value" id="statUltimo">—</p>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <svg id="chartProgreso" viewBox="0 0 320 160" preserveAspectRatio="none"></svg>
+    </div>
+    <p class="empty-hint" id="emptyProgresoHint">Registra al menos dos sesiones de un ejercicio para ver tu progreso aquí.</p>
+
+    <!-- Volumen semanal -->
+    <div class="section-head" style="margin-top:24px;"><h3>Volumen semanal</h3></div>
+    <div class="chart-card" id="volumenSemanalContainer">
+      <div id="volumenBarras" style="display:flex; justify-content:space-around; height:120px; align-items:flex-end; gap:4px;"></div>
+    </div>
+  </section>
+
+  <!-- ===================== VISTA: MEDIDAS ===================== -->
+  <section class="view hidden" id="view-medidas">
+    <div class="section-head">
+      <h3>Medidas mensuales</h3>
+      <button class="btn-ghost" id="btnAddMedida">+ registro</button>
+    </div>
+    <div id="listaMedidas" class="medidas-lista"></div>
+    <p class="empty-hint" id="emptyMedidasHint">Sube tu primer registro mensual: foto y medidas corporales.</p>
+  </section>
+
+  <!-- ===================== VISTA: RÉCORDS ===================== -->
+  <section class="view hidden" id="view-prs">
+    <div class="section-head"><h3>🏆 Récords personales</h3></div>
+    <div id="listaPRs" class="pr-lista"></div>
+    <p class="empty-hint" id="emptyPRsHint">Aún no tienes récords. ¡Sigue entrenando!</p>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-view="hoy"><span class="nav-icon">●</span><span>Hoy</span></button>
+  <button class="nav-btn" data-view="historial"><span class="nav-icon">▤</span><span>Historial</span></button>
+  <button class="nav-btn" data-view="progreso"><span class="nav-icon">▲</span><span>Progreso</span></button>
+  <button class="nav-btn" data-view="medidas"><span class="nav-icon">◆</span><span>Medidas</span></button>
+  <button class="nav-btn" data-view="prs"><span class="nav-icon">⭐</span><span>Récords</span></button>
+</nav>
+
+<!-- ===== MODAL: REGISTRAR SETS DE UN EJERCICIO ===== -->
+<div class="modal-overlay hidden" id="modalSets">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div>
+        <h4 id="modalSetsNombre">Ejercicio</h4>
+        <p class="modal-sub" id="modalSetsGrupo">Grupo</p>
+      </div>
+      <button class="modal-close" data-close="modalSets">✕</button>
+    </div>
+
+    <div id="filasSets"></div>
+    <button class="btn-ghost btn-block" id="btnAgregarSerie">+ agregar serie</button>
+
+    <!-- Timer entre sets -->
+    <div class="timer-section">
+      <div class="timer-controls">
+        <button class="timer-preset" data-sec="60">1min</button>
+        <button class="timer-preset" data-sec="90">1:30</button>
+        <button class="timer-preset active" data-sec="120">2min</button>
+        <button class="timer-preset" data-sec="180">3min</button>
+      </div>
+      <div class="timer-display">
+        <span id="timerDisplay">02:00</span>
+        <button class="btn-ghost" id="timerToggle">▶</button>
+        <button class="btn-ghost" id="timerReset">↺</button>
+      </div>
+    </div>
+
+    <textarea class="input nota-input" id="notaEjercicio" placeholder="Notas sobre este ejercicio..."></textarea>
+
+    <button class="btn-primary" id="btnGuardarSets">Guardar ejercicio</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: RESUMEN POST-ENTRENO ===== -->
+<div class="modal-overlay hidden" id="modalResumen">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h4>💪 ¡Entreno completado!</h4>
+      <button class="modal-close" data-close="modalResumen">✕</button>
+    </div>
+    <div id="resumenContenido"></div>
+  </div>
+</div>
+
+<!-- ===== MODAL: NUEVA MEDIDA MENSUAL ===== -->
+<div class="modal-overlay hidden" id="modalMedida">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h4>Registro mensual</h4>
+      <button class="modal-close" data-close="modalMedida">✕</button>
+    </div>
+
+    <label class="field-label">Foto de progreso (opcional)</label>
+    <input class="input" type="file" accept="image/*" id="inputFotoMedida">
+    <img id="previewFotoMedida" class="preview-foto hidden">
+
+    <div class="input-row-2">
+      <div>
+        <label class="field-label">Peso corporal (lb)</label>
+        <input class="input" type="number" step="0.1" id="inputPesoCorporal">
+      </div>
+      <div>
+        <label class="field-label">Cintura (in)</label>
+        <input class="input" type="number" step="0.1" id="inputCintura">
+      </div>
+    </div>
+    <div class="input-row-2">
+      <div>
+        <label class="field-label">Bíceps (in)</label>
+        <input class="input" type="number" step="0.1" id="inputBiceps">
+      </div>
+      <div>
+        <label class="field-label">Pierna (in)</label>
+        <input class="input" type="number" step="0.1" id="inputPierna">
+      </div>
+    </div>
+    <div class="input-row-2">
+      <div>
+        <label class="field-label">Pecho (in)</label>
+        <input class="input" type="number" step="0.1" id="inputPecho">
+      </div>
+      <div>
+        <label class="field-label">Glúteo (in)</label>
+        <input class="input" type="number" step="0.1" id="inputGluteo">
+      </div>
+    </div>
+
+    <button class="btn-primary" id="btnGuardarMedida">Guardar registro</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
